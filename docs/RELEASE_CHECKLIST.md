@@ -2,7 +2,7 @@
 
 - **App Name:** QCard: Offline Business Card Scanner & CRM
 - **Package ID:** `com.pmdeveloper.qcard`
-- **Version:** `1.1.0` (`versionCode 2`)
+- **Version:** `1.1.1` (`versionCode 3`)
 - **Play Console Account:** `PM.Developer` (`4674917186032183887`)
 - **GitHub Repository:** `https://github.com/motza007/qcard`
 - **Privacy Policy Gist:** `https://gist.github.com/motza007/d05c8346ebc250e6418e4e53c8b3a278`

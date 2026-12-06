@@ -270,10 +270,10 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setBackground(CardTheme.dockCapsule(this, lightTheme));
         pill.setElevation(dp(8));
-        pill.setPadding(dp(12), dp(8), dp(12), dp(8));
+        pill.setPadding(dp(6), dp(6), dp(6), dp(6));
 
         pill.addView(dockNavBtn(PAGE_WALLET, R.drawable.ic_wallet, t("Wallet")));
-        pill.addView(spaceH(116)); // room for center raised Scan FAB
+        pill.addView(spaceH(138)); // room for center raised Scan FAB
         pill.addView(dockNavBtn(PAGE_MY_CARD, R.drawable.ic_qr, t("My Card")));
 
         FrameLayout.LayoutParams pillLp = new FrameLayout.LayoutParams(
@@ -316,15 +316,24 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         b.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         b.setClickable(true);
         int col = sel ? CardTheme.accent(lightTheme) : CardTheme.textMuted(lightTheme);
-        b.addView(CardTheme.vectorIcon(this, iconRes, 19, col));
+        ImageView iv = CardTheme.vectorIcon(this, iconRes, 19, col);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(19), dp(19));
+        ilp.gravity = Gravity.CENTER_HORIZONTAL;
+        b.addView(iv, ilp);
+
         TextView tv = new TextView(this);
         tv.setText(label);
-        tv.setTextSize(11f);
+        tv.setTextSize(10.5f);
+        tv.setGravity(Gravity.CENTER);
         tv.setSingleLine(true);
         tv.setEllipsize(TextUtils.TruncateAt.END);
         tv.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         tv.setTextColor(col);
-        b.addView(tv);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.gravity = Gravity.CENTER_HORIZONTAL;
+        tlp.topMargin = dp(2);
+        b.addView(tv, tlp);
         b.setOnClickListener(v -> {
             if (currentPage != pageIdx) {
                 currentPage = pageIdx;
