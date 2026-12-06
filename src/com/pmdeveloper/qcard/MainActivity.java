@@ -60,6 +60,7 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
     private static final int REQ_PICK_IMAGE = 401;
     private static final int REQ_CAMERA = 402;
     private static final int REQ_CAMERA_PERM = 403;
+    private static final int REQ_PICK_MY_PHOTO = 404;
 
     private static final int PAGE_WALLET = 0;
     private static final int PAGE_MY_CARD = 1;
@@ -674,28 +675,68 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         execCard.setClickable(true);
         execCard.setOnClickListener(v -> showEditMyCardDialog(me));
 
+        LinearLayout hdrRow = new LinearLayout(this);
+        hdrRow.setOrientation(LinearLayout.HORIZONTAL);
+        hdrRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        FrameLayout avatarBox = new FrameLayout(this);
+        GradientDrawable avBg = new GradientDrawable();
+        avBg.setCornerRadius(dp(18));
+        avBg.setColor(Color.parseColor("#2A2218"));
+        avBg.setStroke(dp(2), CardTheme.GOLD);
+        avatarBox.setBackground(avBg);
+        avatarBox.setClipToOutline(true);
+        avatarBox.setClickable(true);
+        avatarBox.setOnClickListener(v -> openMyCardPhotoPicker());
+
+        Bitmap myAvatar = decodeSampledBitmap(me.imagePath, dp(160), dp(160));
+        if (myAvatar != null) {
+            ImageView avIv = new ImageView(this);
+            avIv.setImageBitmap(myAvatar);
+            avIv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            avatarBox.addView(avIv, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else {
+            TextView avInit = new TextView(this);
+            avInit.setText(initials(me.fullName));
+            avInit.setTextSize(20f);
+            avInit.setTypeface(Typeface.DEFAULT_BOLD);
+            avInit.setTextColor(CardTheme.GOLD);
+            avatarBox.addView(avInit, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        }
+        hdrRow.addView(avatarBox, new LinearLayout.LayoutParams(dp(68), dp(68)));
+        hdrRow.addView(spaceH(14));
+
+        LinearLayout hdrText = new LinearLayout(this);
+        hdrText.setOrientation(LinearLayout.VERTICAL);
+        hdrText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
         TextView kBadge = new TextView(this);
         kBadge.setText(t("YOUR DIGITAL CARD"));
         kBadge.setTextSize(10.5f);
         kBadge.setLetterSpacing(0.10f);
         kBadge.setTypeface(Typeface.DEFAULT_BOLD);
         kBadge.setTextColor(CardTheme.GOLD);
-        execCard.addView(kBadge);
-        execCard.addView(spaceV(8));
+        hdrText.addView(kBadge);
+        hdrText.addView(spaceV(4));
 
         TextView nameTv = new TextView(this);
         nameTv.setText(me.fullName);
-        nameTv.setTextSize(21f);
+        nameTv.setTextSize(20f);
         nameTv.setTypeface(Typeface.SERIF, Typeface.BOLD);
         nameTv.setTextColor(Color.WHITE);
-        execCard.addView(nameTv);
+        hdrText.addView(nameTv);
 
         TextView roleTv = new TextView(this);
         roleTv.setText((me.jobTitle != null ? me.jobTitle : "")
                 + (!TextUtils.isEmpty(me.company) ? " · " + me.company : ""));
-        roleTv.setTextSize(13.5f);
+        roleTv.setTextSize(13f);
         roleTv.setTextColor(Color.parseColor("#D6CFC5"));
-        execCard.addView(roleTv);
+        hdrText.addView(roleTv);
+
+        hdrRow.addView(hdrText);
+        execCard.addView(hdrRow);
         execCard.addView(spaceV(12));
 
         for (String line : new String[]{ me.phone, me.email, me.lineId, me.website }) {
@@ -747,9 +788,20 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         btns.addView(compactActionBtn(R.drawable.ic_text, t("Edit My Card"), true, v -> showEditMyCardDialog(me)),
                 new LinearLayout.LayoutParams(0, dp(46), 1f));
         btns.addView(spaceH(8));
-        btns.addView(compactActionBtn(R.drawable.ic_share, t("Share .vcf"), false, v -> shareSingleVcf(me)),
+        btns.addView(compactActionBtn(R.drawable.ic_photo, t("Share Card Image"), false, v -> shareMyCardImage(me)),
                 new LinearLayout.LayoutParams(0, dp(46), 1f));
         qrCard.addView(btns);
+        qrCard.addView(spaceV(8));
+
+        LinearLayout btns2 = new LinearLayout(this);
+        btns2.setOrientation(LinearLayout.HORIZONTAL);
+        btns2.addView(compactActionBtn(R.drawable.ic_share, t("Share .vcf"), false, v -> shareSingleVcf(me)),
+                new LinearLayout.LayoutParams(0, dp(46), 1f));
+        btns2.addView(spaceH(8));
+        boolean hasPhoto = !TextUtils.isEmpty(me.imagePath) && new File(me.imagePath).exists();
+        btns2.addView(compactActionBtn(R.drawable.ic_camera, hasPhoto ? t("Change Photo") : t("Add Photo / Logo"), false, v -> openMyCardPhotoPicker()),
+                new LinearLayout.LayoutParams(0, dp(46), 1f));
+        qrCard.addView(btns2);
         parent.addView(qrCard);
     }
 
@@ -1074,6 +1126,27 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         outer.addView(title);
         outer.addView(spaceV(10));
 
+        LinearLayout photoRow = new LinearLayout(this);
+        photoRow.setOrientation(LinearLayout.HORIZONTAL);
+        boolean hasMyPhoto = !TextUtils.isEmpty(me.imagePath) && new File(me.imagePath).exists();
+        photoRow.addView(compactActionBtn(R.drawable.ic_photo,
+                hasMyPhoto ? t("Change Photo") : t("Add Photo / Logo"), false, v -> {
+                    dlg.dismiss();
+                    openMyCardPhotoPicker();
+                }), new LinearLayout.LayoutParams(0, dp(42), 1f));
+        if (hasMyPhoto) {
+            photoRow.addView(spaceH(8));
+            photoRow.addView(compactActionBtn(R.drawable.ic_close, t("Remove Photo"), false, v -> {
+                me.imagePath = "";
+                CardWalletStore.saveMyCard(this, me);
+                dlg.dismiss();
+                Toast.makeText(this, t("Profile photo updated"), Toast.LENGTH_SHORT).show();
+                rebuildUi();
+            }), new LinearLayout.LayoutParams(0, dp(42), 1f));
+        }
+        outer.addView(photoRow);
+        outer.addView(spaceV(10));
+
         ScrollView sv = new ScrollView(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -1337,7 +1410,7 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
             try {
                 File f = new File(CardShareProvider.getSharedDir(this), "contact_" + System.currentTimeMillis() + ".vcf");
                 try (FileOutputStream fos = new FileOutputStream(f)) {
-                    fos.write(VCardQrHelper.toVCard(c).getBytes(StandardCharsets.UTF_8));
+                    fos.write(VCardQrHelper.toVCardWithPhoto(c).getBytes(StandardCharsets.UTF_8));
                     fos.flush();
                 }
                 Uri u = CardShareProvider.getUriForFile(f);
@@ -1348,6 +1421,31 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, tf("Export failed: %s", e.getMessage()), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void shareMyCardImage(CardRecord me) {
+        executor.execute(() -> {
+            Bitmap bmp = null;
+            try {
+                bmp = VCardQrHelper.renderShareCardBitmap(me);
+                File f = new File(CardShareProvider.getSharedDir(this),
+                        "QCard_MyCard_" + System.currentTimeMillis() + ".png");
+                try (FileOutputStream fos = new FileOutputStream(f)) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 95, fos);
+                    fos.flush();
+                }
+                Uri u = CardShareProvider.getUriForFile(f);
+                runOnUiThread(() -> {
+                    Intent s = new Intent(Intent.ACTION_SEND).setType("image/png")
+                            .putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(s, t("Share Card Image")));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, tf("Export failed: %s", e.getMessage()), Toast.LENGTH_LONG).show());
+            } finally {
+                if (bmp != null && !bmp.isRecycled()) bmp.recycle();
             }
         });
     }
@@ -1439,6 +1537,13 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         startActivityForResult(i, REQ_PICK_IMAGE);
     }
 
+    private void openMyCardPhotoPicker() {
+        Intent i = Build.VERSION.SDK_INT >= 33
+                ? new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*")
+                : new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(i, REQ_PICK_MY_PHOTO);
+    }
+
     private void openCameraCapture() {
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA_PERM);
@@ -1464,6 +1569,32 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         if (resCode != RESULT_OK) return;
         if (rc == REQ_PICK_IMAGE && data != null && data.getData() != null) processCardUri(data.getData());
         else if (rc == REQ_CAMERA && pendingCameraUri != null) processCardUri(pendingCameraUri);
+        else if (rc == REQ_PICK_MY_PHOTO && data != null && data.getData() != null) saveMyCardPhoto(data.getData());
+    }
+
+    private void saveMyCardPhoto(Uri uri) {
+        executor.execute(() -> {
+            try {
+                File tmp = new File(getCacheDir(), "my_card_pick.jpg");
+                try (InputStream is = getContentResolver().openInputStream(uri);
+                     FileOutputStream fos = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while (is != null && (n = is.read(buf)) > 0) fos.write(buf, 0, n);
+                }
+                String savedPath = CardWalletStore.saveCardImage(this, tmp, "my_card_avatar");
+                if (savedPath.isEmpty()) return;
+                CardRecord me = CardWalletStore.getMyCard(this);
+                me.imagePath = savedPath;
+                CardWalletStore.saveMyCard(this, me);
+                runOnUiThread(() -> {
+                    Toast.makeText(this, t("Profile photo updated"), Toast.LENGTH_SHORT).show();
+                    rebuildUi();
+                });
+            } catch (Exception ignored) {
+                runOnUiThread(() -> Toast.makeText(this, t("Could not read business card image"), Toast.LENGTH_SHORT).show());
+            }
+        });
     }
 
     private void processCardUri(Uri uri) {

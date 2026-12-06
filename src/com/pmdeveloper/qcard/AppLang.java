@@ -115,6 +115,11 @@ public final class AppLang {
         m.put("Play Store unavailable offline — check connection to buy or restore", "ไม่สามารถเชื่อมต่อ Google Play — ตรวจสอบอินเทอร์เน็ตเมื่อซื้อหรือกู้คืนสิทธิ์");
         m.put("Camera permission is required to scan a business card", "ต้องอนุญาตใช้กล้องก่อนถ่ายรูปนามบัตร");
         m.put("Could not read business card image", "ไม่สามารถอ่านรูปนามบัตรได้");
+        m.put("Add Photo / Logo", "ใส่รูปโปรไฟล์ / โลโก้");
+        m.put("Change Photo", "เปลี่ยนรูป / โลโก้");
+        m.put("Remove Photo", "ลบรูปออก");
+        m.put("Share Card Image", "แชร์รูปนามบัตร");
+        m.put("Profile photo updated", "อัปเดตรูปนามบัตรแล้ว");
         EN_TO_TH = Collections.unmodifiableMap(m);
     }
 

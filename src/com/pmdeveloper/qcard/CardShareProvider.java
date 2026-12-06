@@ -60,6 +60,7 @@ public class CardShareProvider extends ContentProvider {
         if (lower.endsWith(".csv")) return "text/csv";
         if (lower.endsWith(".vcf")) return "text/x-vcard";
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".png")) return "image/png";
         return "application/octet-stream";
     }
 
