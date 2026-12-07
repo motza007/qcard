@@ -120,6 +120,9 @@ public final class AppLang {
         m.put("Remove Photo", "ลบรูปออก");
         m.put("Share Card Image", "แชร์รูปนามบัตร");
         m.put("Profile photo updated", "อัปเดตรูปนามบัตรแล้ว");
+        m.put("Watch Ad for +2 Free Credits", "ดูโฆษณาสั้น รับเพิ่ม +2 ครั้งฟรี");
+        m.put("Earned +2 free credits!", "รับสิทธิ์เพิ่มฟรี +2 ครั้งแล้ว!");
+        m.put("Ad loading... please try again in a moment", "กำลังโหลดโฆษณา กรุณาลองอีกครั้งสักครู่");
         EN_TO_TH = Collections.unmodifiableMap(m);
     }
 
